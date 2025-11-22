@@ -1,0 +1,136 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>PMBOK — ProjectPlay</title>
+        <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+        <h1>PMBOK</h1>
+        <nav class="dropdown" id="dropdownMenu" aria-label="Opciones de menú">
+            <a href="#">Perfil</a>
+            <a href="#">Configuración</a>
+            <a href="#">Ayuda</a>
+            <a href="temas.html">Volver a Temas</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="content-wrap">
+            <div class="card">
+                <h2 class="card-title">Introducción a PMBOK</h2>
+                <p class="lead-text">PMBOK es una guía de buenas prácticas para la dirección de proyectos. En esta mini-actividad revisarás conceptos básicos: grupos de procesos y áreas de conocimiento.</p>
+
+                <div class="card-section">
+                    <h3>Mini-Quiz: Identifica el grupo de procesos</h3>
+                    <p class="small">Pregunta: ¿En qué grupo de procesos se realiza la <strong>elaboración del cronograma</strong>?</p>
+
+                    <div id="options" class="options-list">
+                        <div class="option" data-id="1">Inicio</div>
+                        <div class="option" data-id="2">Planificación</div>
+                        <div class="option" data-id="3">Ejecución</div>
+                        <div class="option" data-id="4">Cierre</div>
+                    </div>
+
+                    <button id="evaluateBtn" class="btn evaluate-btn" disabled>Evaluar Respuesta</button>
+
+                    <div id="feedbackPanel" class="hidden">
+                        <h3 class="feedback-title">Resultado</h3>
+                        <div id="feedbackBox" class="feedback-box"></div>
+                        <div id="suggestionBox" class="feedback-box error suggestion-box hidden">
+                            <p><strong>💡 Sugerencia</strong></p>
+                            <p id="suggestionText"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <section>
+                    <h3>Recursos rápidos</h3>
+                    <ul>
+                        <li><strong>Grupos de procesos:</strong> Inicio, Planificación, Ejecución, Monitoreo y Control, Cierre.</li>
+                        <li><strong>Áreas de conocimiento:</strong> Alcance, Tiempo, Costo, Calidad, Recursos, Comunicación, Riesgos, Adquisiciones, Stakeholders, Integración.</li>
+                    </ul>
+                </section>
+
+                <p><a class="back-to-temas" href="temas.html">← Volver a Temas</a></p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Reutilizamos el patrón de menú y feedback desde scrum_reto.html
+        (function(){
+            const menuBtn = document.getElementById('menuBtn');
+            const dropdown = document.getElementById('dropdownMenu');
+            let menuVisible = false;
+            if (menuBtn) {
+                menuBtn.addEventListener('click', () => {
+                    menuVisible = !menuVisible;
+                    if (dropdown) dropdown.classList.toggle('visible', menuVisible);
+                });
+            }
+            document.addEventListener('click', (e) => {
+                if (!dropdown) return;
+                if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+                    dropdown.classList.remove('visible');
+                    menuVisible = false;
+                }
+            });
+        })();
+
+        // Lógica del mini-quiz (similar a scrum_reto.js)
+        (function(){
+            const options = document.querySelectorAll('#options .option');
+            const evaluateBtn = document.getElementById('evaluateBtn');
+            const feedbackPanel = document.getElementById('feedbackPanel');
+            const feedbackBox = document.getElementById('feedbackBox');
+            const suggestionBox = document.getElementById('suggestionBox');
+            const suggestionText = document.getElementById('suggestionText');
+
+            let selectedId = null;
+            const correctId = '2'; // Planificación
+
+            options.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    options.forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedId = opt.getAttribute('data-id');
+                    evaluateBtn.disabled = false;
+                });
+            });
+
+            evaluateBtn.addEventListener('click', () => {
+                if (!selectedId) return;
+                evaluateBtn.disabled = true;
+                feedbackPanel.classList.remove('hidden');
+
+                if (selectedId === correctId) {
+                    feedbackBox.className = 'feedback-box success';
+                    feedbackBox.innerHTML = '🎉 <strong>¡Correcto!</strong> Elaborar el cronograma es una actividad típica del grupo de <strong>Planificación</strong>.';
+                    suggestionBox.classList.add('hidden');
+                } else {
+                    feedbackBox.className = 'feedback-box error';
+                    const chosen = document.querySelector(`#options .option[data-id="${selectedId}"]`).textContent;
+                    feedbackBox.innerHTML = `⚠️ <strong>No exactamente.</strong> Elegiste: ${chosen}.`;
+                    suggestionBox.classList.remove('hidden');
+                    if (selectedId === '1') {
+                        suggestionText.textContent = 'El inicio define el proyecto y autoriza el trabajo, pero la planificación es donde se crea el cronograma detallado.';
+                    } else if (selectedId === '3') {
+                        suggestionText.textContent = 'La ejecución realiza el trabajo planificado; sin un cronograma, coordinar recursos es difícil. El cronograma se hace en Planificación.';
+                    } else {
+                        suggestionText.textContent = 'El cierre valida y entrega el proyecto final. La planificación del cronograma ocurre antes, en Planificación.';
+                    }
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
+

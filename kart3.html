@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjectPlay — Metodologías</title>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    background: #111;
+    color: #fff;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+#gameContainer {
+    margin: 20px auto;
+    max-width: 900px;
+    border: 6px solid #00bfff;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+    overflow: hidden;
+}
+
+h1 {
+    color: #00bfff;
+    text-shadow: 0 0 10px rgba(0, 191, 255, 0.7);
+    margin-bottom: 10px;
+    font-size: 2.5rem;
+}
+
+.subtitle {
+    color: #ffc107;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.controls {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    border-radius: 8px;
+    display: inline-block;
+    margin: 10px auto;
+    font-size: 0.8rem;
+}
+
+button, a {
+    font-family: 'Press Start 2P';
+    background: #00bfff;
+    color: #000;
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    outline: none;
+    /* Variables útiles para la UI (gráfica/audio) */
+    --pp-accent: #00bfff;
+    --pp-graph-width: 260px;
+    --pp-graph-height: 80px;
+    box-shadow: 0 4px 0 #007bbd;
+}
+
+button:hover, a:hover {
+    background: #00a8e8;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #007bbd;
+}
+
+.xp-counter {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    z-index: 100;
+}
+
+.level-indicator {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    z-index: 100;
+}
+
+.knowledge-panel {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    max-width: 300px;
+    text-align: left;
+    z-index: 100;
+    border-left: 4px solid #4caf50;
+}
+
+.knowledge-panel h3 {
+    margin-top: 0;
+    color: #4caf50;
+    font-size: 0.8rem;
+}
+
+.knowledge-panel .close-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: transparent;
+    color: #fff;
+    border: none;
+    font-size: 0.6rem;
+    cursor: pointer;
+    padding: 2px 5px;
+}
+
+.quiz-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 8px;
+    border: 3px solid #4caf50;
+    z-index: 200;
+    width: 80%;
+    max-width: 600px;
+}
+
+.quiz-option {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Press Start 2P';
+    font-size: 0.7rem;
+}
+
+.quiz-option:hover {
+    background: #444;
+}
+
+.quiz-option.correct {
+    background: #2e7d32;
+}
+
+.quiz-option.incorrect {
+    background: #c62828;
+}
+
+.mission-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 8px;
+    border: 3px solid #ff9800;
+    z-index: 200;
+    width: 80%;
+    max-width: 600px;
+}
+
+.mission-item {
+    margin: 10px 0;
+    padding: 8px;
+    background: rgba(255, 152, 0, 0.2);
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+.mission-item.completed {
+    background: rgba(76, 175, 80, 0.3);
+    text-decoration: line-through;
+    color: #4caf50;
+}
+
+.kanban-board {
+    position: fixed;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    padding: 10px;
+    border-radius: 8px;
+    border: 2px solid #87ceeb;
+    z-index: 100;
+    width: 150px;
+}
+
+.kanban-column {
+    margin: 5px 0;
+    padding: 5px;
+    background: rgba(135, 206, 235, 0.2);
+    border-radius: 4px;
+    font-size: 0.6rem;
+}
+
+.kanban-column.active {
+    background: rgba(135, 206, 235, 0.5);
+    border: 1px solid #87ceeb;
+}
+
+.wip-limit {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    z-index: 100;
+    border: 2px solid #ff9800;
+}
+
+/* Performance graph & audio UI */
+#perfContainer{
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    padding: 8px;
+    border-radius: 8px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Background video */
+#bgVideo{
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0.28;
+    pointer-events: none;
+}
+#gameContainer{ position: relative; z-index: 1; }
+#videoToggle{
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 160;
+}
+#perfCanvas{ background: transparent; display: block; }
+#perfMuteBtn{ background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.12); padding: 6px; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="level-indicator">NIVEL: <span id="currentLevel">1</span>/3</div>
+<div class="xp-counter">XP: <span id="xpDisplay">0</span></div>
+
+<!-- Tablero Kanban (solo visible en nivel 2) -->
+<div id="kanbanBoard" class="kanban-board" style="display: none;">
+    <h4 style="margin: 0 0 10px 0; color: #87ceeb; font-size: 0.7rem;">KANBAN</h4>
+    <div id="kanbanColumns">
+        <div class="kanban-column" id="col-todo">POR HACER</div>
+        <div class="kanban-column" id="col-doing">EN PROGRESO</div>
+        <div class="kanban-column" id="col-done">HECHO</div>
+    </div>
+</div>
+
+<!-- Límite WIP (solo visible en nivel 2) -->
+<div id="wipLimit" class="wip-limit" style="display: none;">
+    LÍMITE WIP: <span id="wipCounter">0</span>/2
+</div>
+
+<h1>ProjectPlay 🏁</h1>
+<p class="subtitle">Aprende metodologías de proyectos: Scrum, Kanban y PMBOK</p>
+<div id="gameContainer"></div>
+<p class="controls">Controles: Flechas ↑ ↓ ← → | SHIFT para drift | ESPACIO para información</p>
+
+<!-- Background video (put optimized assets at assets/loop.webm and assets/loop.mp4) -->
+<video id="bgVideo" muted loop autoplay playsinline aria-hidden="true">
+   
+    Tu navegador no soporta vídeo.
+</video>
+<button id="videoToggle" class="back-to-menu" aria-pressed="false">🎬 Fondo</button>
+<!-- Background audio: use only the MP3 file you added -->
+<audio id="bgAudio" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+</audio>
+
+<!-- Audio para efectos: monedas y quiz (coloca tus archivos coin.mp3 y quiz.mp3 en la misma carpeta) -->
+<audio id="coinAudio" preload="auto">
+    <source src="coin.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio de monedas.
+</audio>
+
+<audio id="quizAudio" preload="auto">
+    <source src="quiz.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio de quiz.
+</audio>
+
+<!-- Panel de conocimientos -->
+<div id="knowledgePanel" class="knowledge-panel" style="display: none;">
+    <button class="close-btn" onclick="hideKnowledgePanel()">X</button>
+    <h3 id="knowledgeTitle">Concepto</h3>
+    <p id="knowledgeContent">Contenido del concepto...</p>
+</div>
+
+<!-- Popup de Quiz -->
+<div id="quizPopup" class="quiz-popup" style="display: none;">
+    <h3 id="quizQuestion">Pregunta</h3>
+    <div id="quizOptions"></div>
+    <p id="quizFeedback" style="margin-top: 15px; font-size: 0.7rem;"></p>
+    <button id="quizContinue" style="margin-top: 15px; display: none;">Continuar</button>
+</div>
+
+<!-- Popup de Misión -->
+<div id="missionPopup" class="mission-popup" style="display: none;">
+    <h3 id="missionTitle">Misión Actual</h3>
+    <div id="missionList"></div>
+    <button id="missionClose" style="margin-top: 15px;">Cerrar</button>
+</div>
+
+<script>
+const TOTAL_LAPS = 3;
+let currentLevel = 0;
+let levels = [
+    { 
+        name: 'Scrum Sprint', 
+        color: 0x2e8b57, 
+        width: 1500, 
+        height: 1000, 
+        startX: 200, 
+        startY: 300, 
+        tokenPos: [{ x: 450, y: 180 }, { x: 900, y: 550 }, { x: 1200, y: 800 }], 
+        obstacles: [{ x: 600, y: 400 }, { x: 700, y: 500 }],
+        description: 'Completa sprints iterativos para ganar XP',
+        methodology: 'scrum'
+    },
+    { 
+        name: 'Kanban Lane', 
+        color: 0x87ceeb, 
+        width: 1800, 
+        height: 1200, 
+        startX: 100, 
+        startY: 100, 
+        tokenPos: [{ x: 500, y: 500 }, { x: 1000, y: 600 }, { x: 1500, y: 300 }], 
+        obstacles: [{ x: 500, y: 300 }, { x: 1200, y: 800 }],
+        description: 'Flujo continuo de trabajo en carriles',
+        methodology: 'kanban',
+        // Características específicas de Kanban
+        lanes: [
+            { x: 300, width: 50, yStart: 100, yEnd: 1100 }, // Carril izquierdo
+            { x: 900, width: 50, yStart: 100, yEnd: 1100 }, // Carril central
+            { x: 1500, width: 50, yStart: 100, yEnd: 1100 }  // Carril derecho
+        ],
+        wipLimit: 2
+    },
+    { 
+        name: 'PMBOK Circuit', 
+        color: 0xff6347, 
+        width: 2000, 
+        height: 1400, 
+        startX: 1000, 
+        startY: 700, 
+        tokenPos: [{ x: 300, y: 200 }, { x: 1000, y: 500 }, { x: 1700, y: 1000 }], 
+        obstacles: [{ x: 800, y: 400 }, { x: 1200, y: 600 }, { x: 1500, y: 800 }],
+        description: 'Domina las áreas de conocimiento del PMBOK',
+        methodology: 'pmbok'
+    }
+];
+
+// Base de conocimientos por metodología
+const knowledgeBase = {
+    scrum: [
+        {
+            term: "Sprint",
+            definition: "Un período de tiempo corto y fijo durante el cual se completa un conjunto de trabajo."
+        },
+        {
+            term: "Product Backlog",
+            definition: "Lista priorizada de todo lo que se necesita en el producto, mantenida por el Product Owner."
+        },
+        {
+            term: "Daily Scrum",
+            definition: "Reunión diaria de 15 minutos donde el equipo de desarrollo sincroniza actividades."
+        },
+        {
+            term: "Incremento",
+            definition: "La suma de todos los elementos del Product Backlog completados durante un Sprint."
+        }
+    ],
+    kanban: [
+        {
+            term: "Flujo Continuo",
+            definition: "Sistema de producción donde el trabajo avanza sin interrupciones de una etapa a otra."
+        },
+        {
+            term: "WIP (Trabajo en Progreso)",
+            definition: "Límite de elementos que pueden estar en proceso simultáneamente en cada etapa."
+        },
+        {
+            term: "Tablero Kanban",
+            definition: "Herramienta visual para gestionar el flujo de trabajo, mostrando tareas en diferentes estados."
+        },
+        {
+            term: "Pull System",
+            definition: "Sistema donde el trabajo se 'jala' cuando hay capacidad, en lugar de 'empujarse'."
+        },
+        {
+            term: "Lead Time",
+            definition: "Tiempo total desde que se inicia una tarea hasta que se completa."
+        },
+        {
+            term: "Throughput",
+            definition: "Número de elementos completados en un período de tiempo determinado."
+        }
+    ],
+    pmbok: [
+        {
+            term: "Triple Restricción",
+            definition: "Equilibrio entre alcance, tiempo y costo que define la calidad de un proyecto."
+        },
+        {
+            term: "Stakeholders",
+            definition: "Personas u organizaciones activas en el proyecto o cuyos intereses pueden verse afectados."
+        },
+        {
+            term: "Ciclo de Vida",
+            definition: "Serie de fases por las que pasa un proyecto desde su inicio hasta su cierre."
+        },
+        {
+            term: "Gestión de Riesgos",
+            definition: "Proceso de identificar, analizar y responder a los riesgos del proyecto."
+        }
+    ]
+};
+
+// Preguntas de quiz por metodología
+const quizQuestions = {
+    scrum: [
+        {
+            question: "¿Cuál es la duración máxima recomendada para un Sprint Review?",
+            options: [
+                "4 horas para un Sprint de un mes",
+                "2 horas para un Sprint de un mes", 
+                "No hay límite de tiempo",
+                "1 hora independientemente de la duración del Sprint"
+            ],
+            correct: 0
+        },
+        {
+            question: "¿Quién es responsable de maximizar el valor del producto?",
+            options: [
+                "El Scrum Master",
+                "El equipo de desarrollo",
+                "El Product Owner",
+                "Los stakeholders"
+            ],
+            correct: 2
+        }
+    ],
+    kanban: [
+        {
+            question: "¿Cuál es el propósito principal de establecer límites WIP?",
+            options: [
+                "Aumentar la velocidad del equipo",
+                "Identificar cuellos de botella",
+                "Reducir el número de reuniones",
+                "Eliminar la necesidad de planificación"
+            ],
+            correct: 1
+        },
+        {
+            question: "En un tablero Kanban, ¿qué representa cada columna?",
+            options: [
+                "Diferentes equipos de trabajo",
+                "Distintos estados del flujo de trabajo",
+                "Varios proyectos simultáneos",
+                "Diversos niveles de prioridad"
+            ],
+            correct: 1
+        },
+        {
+            question: "¿Qué métrica mide el tiempo total desde el inicio hasta la finalización de una tarea?",
+            options: [
+                "Cycle Time",
+                "Lead Time", 
+                "Throughput",
+                "Velocidad"
+            ],
+            correct: 1
+        },
+        {
+            question: "En Kanban, ¿cómo se mueven las tareas entre columnas?",
+            options: [
+                "Se empujan según el plan",
+                "Se jalan cuando hay capacidad",
+                "Se asignan automáticamente",
+                "Se mueven en lotes grandes"
+            ],
+            correct: 1
+        }
+    ],
+    pmbok: [
+        {
+            question: "¿Cuántas áreas de conocimiento describe el PMBOK?",
+            options: [
+                "5 áreas",
+                "7 áreas", 
+                "10 áreas",
+                "12 áreas"
+            ],
+            correct: 2
+        },
+        {
+            question: "¿Qué proceso pertenece a la Gestión de la Integración?",
+            options: [
+                "Desarrollar el Cronograma",
+                "Desarrollar el Acta de Constitución",
+                "Identificar los Riesgos",
+                "Planificar las Compras"
+            ],
+            correct: 1
+        }
+    ]
+};
+
+// Misiones por nivel
+const missions = {
+    scrum: [
+        { id: 1, description: "Completa un Sprint (vuelta) sin chocar con obstáculos", completed: false, xp: 20 },
+        { id: 2, description: "Responde correctamente una pregunta sobre Scrum", completed: false, xp: 15 },
+        { id: 3, description: "Recoge 2 tokens de conocimiento", completed: false, xp: 10 }
+    ],
+    kanban: [
+        { id: 1, description: "Mantén una velocidad constante por 10 segundos", completed: false, xp: 20 },
+        { id: 2, description: "Responde correctamente una pregunta sobre Kanban", completed: false, xp: 15 },
+        { id: 3, description: "Completa una vuelta en menos de 60 segundos", completed: false, xp: 10 },
+        { id: 4, description: "Mueve 3 tareas a través del tablero Kanban", completed: false, xp: 25 },
+        { id: 5, description: "Respeta el límite WIP en todo momento", completed: false, xp: 30 }
+    ],
+    pmbok: [
+        { id: 1, description: "Completa el circuito sin usar drift", completed: false, xp: 20 },
+        { id: 2, description: "Responde correctamente una pregunta sobre PMBOK", completed: false, xp: 15 },
+        { id: 3, description: "Termina en primer lugar", completed: false, xp: 10 }
+    ]
+};
+
+// Estado del tablero Kanban
+let kanbanState = {
+    todo: 3,
+    doing: 0,
+    done: 0,
+    currentLane: 0,
+    wipViolations: 0
+};
+
+// Funciones para mostrar/ocultar elementos de UI
+function showKnowledgePanel(title, content) {
+    document.getElementById('knowledgeTitle').textContent = title;
+    document.getElementById('knowledgeContent').textContent = content;
+    document.getElementById('knowledgePanel').style.display = 'block';
+}
+
+function hideKnowledgePanel() {
+    document.getElementById('knowledgePanel').style.display = 'none';
+}
+
+function showQuiz(questionData) {
+    document.getElementById('quizQuestion').textContent = questionData.question;
+    const optionsContainer = document.getElementById('quizOptions');
+    optionsContainer.innerHTML = '';
+    
+    questionData.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'quiz-option';
+        button.textContent = option;
+        button.onclick = () => checkAnswer(index, questionData.correct);
+        optionsContainer.appendChild(button);
+    });
+    
+    document.getElementById('quizFeedback').textContent = '';
+    document.getElementById('quizContinue').style.display = 'none';
+    document.getElementById('quizPopup').style.display = 'block';
+}
+
+function checkAnswer(selected, correct) {
+    const options = document.querySelectorAll('.quiz-option');
+    options.forEach((option, index) => {
+        if (index === correct) {
+            option.classList.add('correct');
+        } else if (index === selected && index !== correct) {
+            option.classList.add('incorrect');
+        }
+        option.disabled = true;
+    });
+    
+    if (selected === correct) {
+        document.getElementById('quizFeedback').textContent = '¡Correcto! +15 XP';
+        document.getElementById('quizFeedback').style.color = '#4caf50';
+        
+        // Actualizar XP
+        let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+        xp += 15;
+        localStorage.setItem('projectplay_xp', xp);
+    document.getElementById('xpDisplay').textContent = xp;
+    // Reproducir sonido de quiz correcto (si existe)
+    if (window.playQuizAudio) { try { window.playQuizAudio(); } catch(e){} }
+        
+    // Marcar misión como completada si corresponde
+        const currentMethodology = levels[currentLevel].methodology;
+        missions[currentMethodology].forEach(mission => {
+            if (mission.description.includes("pregunta") && !mission.completed) {
+                mission.completed = true;
+                updateMissionsDisplay();
+            }
+        });
+    } else {
+        document.getElementById('quizFeedback').textContent = 'Incorrecto. Sigue aprendiendo.';
+        document.getElementById('quizFeedback').style.color = '#f44336';
+    }
+    
+    document.getElementById('quizContinue').style.display = 'block';
+}
+
+function closeQuiz() {
+    document.getElementById('quizPopup').style.display = 'none';
+}
+
+function showMissions() {
+    const currentMethodology = levels[currentLevel].methodology;
+    document.getElementById('missionTitle').textContent = `Misiones - ${levels[currentLevel].name}`;
+    
+    const missionList = document.getElementById('missionList');
+    missionList.innerHTML = '';
+    
+    missions[currentMethodology].forEach(mission => {
+        const missionElement = document.createElement('div');
+        missionElement.className = `mission-item ${mission.completed ? 'completed' : ''}`;
+        missionElement.textContent = mission.description;
+        missionList.appendChild(missionElement);
+    });
+    
+    document.getElementById('missionPopup').style.display = 'block';
+}
+
+function closeMissions() {
+    document.getElementById('missionPopup').style.display = 'none';
+}
+
+function updateKanbanDisplay() {
+    if (currentLevel !== 1) return; // Solo en nivel Kanban
+    
+    document.getElementById('col-todo').textContent = `POR HACER: ${kanbanState.todo}`;
+    document.getElementById('col-doing').textContent = `EN PROGRESO: ${kanbanState.doing}`;
+    document.getElementById('col-done').textContent = `HECHO: ${kanbanState.done}`;
+    
+    // Resaltar columna activa
+    document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('active'));
+    if (kanbanState.doing > 0) {
+        document.getElementById('col-doing').classList.add('active');
+    }
+    
+    // Actualizar contador WIP
+    document.getElementById('wipCounter').textContent = kanbanState.doing;
+    
+    // Verificar límite WIP
+    const wipLimit = levels[1].wipLimit;
+    if (kanbanState.doing > wipLimit) {
+        document.getElementById('wipLimit').style.borderColor = '#ff0000';
+        document.getElementById('wipLimit').style.color = '#ff0000';
+        kanbanState.wipViolations++;
+    } else {
+        document.getElementById('wipLimit').style.borderColor = '#ff9800';
+        document.getElementById('wipLimit').style.color = '#ff9800';
+    }
+}
+
+function moveKanbanTask() {
+    if (kanbanState.todo > 0 && kanbanState.doing < levels[1].wipLimit) {
+        kanbanState.todo--;
+        kanbanState.doing++;
+        updateKanbanDisplay();
+        
+        // Verificar misión de mover tareas
+        if (kanbanState.done >= 3) {
+            missions.kanban.forEach(mission => {
+                if (mission.description.includes("Mueve 3 tareas") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+    }
+}
+
+function completeKanbanTask() {
+    if (kanbanState.doing > 0) {
+        kanbanState.doing--;
+        kanbanState.done++;
+        updateKanbanDisplay();
+        
+        // Verificar misión de mover tareas
+        if (kanbanState.done >= 3) {
+            missions.kanban.forEach(mission => {
+                if (mission.description.includes("Mueve 3 tareas") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+    }
+}
+
+function updateMissionsDisplay() {
+    // Esta función se llamará cuando se complete una misión
+    const currentMethodology = levels[currentLevel].methodology;
+    let allCompleted = true;
+    
+    missions[currentMethodology].forEach(mission => {
+        if (!mission.completed) {
+            allCompleted = false;
+        }
+    });
+    
+    if (allCompleted) {
+        // Recompensa por completar todas las misiones
+        let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+        xp += 30;
+        localStorage.setItem('projectplay_xp', xp);
+        document.getElementById('xpDisplay').textContent = xp;
+        
+        // Mostrar mensaje de felicitación
+        setTimeout(() => {
+            if (game && game.scene && game.scene.scenes[0]) {
+                game.scene.scenes[0].add.text(450, 200, '¡Todas las misiones completadas! +30 XP', {
+                    font: '14px "Press Start 2P"',
+                    fill: '#4caf50',
+                    backgroundColor: '#000',
+                    padding: { x: 10, y: 5 }
+                }).setOrigin(0.5).setScrollFactor(0).setDepth(100);
+            }
+        }, 500);
+    }
+}
+
+// Configurar event listeners
+document.getElementById('quizContinue').addEventListener('click', closeQuiz);
+document.getElementById('missionClose').addEventListener('click', closeMissions);
+
+// ----------------------
+// Performance graph (visual only)
+// ----------------------
+(function(){
+    // Config
+    const MAX_POINTS = 120; // frames to keep on screen (~2s at 60fps)
+    let perfData = new Array(MAX_POINTS).fill(0);
+    let perfCanvas, perfCtx, perfWidth = 300, perfHeight = 80;
+
+    function createPerfUI(){
+        const container = document.createElement('div');
+        container.id = 'perfContainer';
+
+        perfCanvas = document.createElement('canvas');
+        perfCanvas.id = 'perfCanvas';
+        perfCanvas.width = perfWidth;
+        perfCanvas.height = perfHeight;
+        perfCanvas.style.width = perfWidth + 'px';
+        perfCanvas.style.height = perfHeight + 'px';
+        perfCtx = perfCanvas.getContext('2d');
+
+        container.appendChild(perfCanvas);
+        document.body.appendChild(container);
+    }
+
+    function drawPerf(){
+        if(!perfCtx) return;
+        perfCtx.clearRect(0,0,perfWidth,perfHeight);
+        // background
+        perfCtx.fillStyle = 'rgba(0,0,0,0.15)';
+        perfCtx.fillRect(0,0,perfWidth,perfHeight);
+
+        // grid
+        perfCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+        perfCtx.beginPath();
+        for(let i=0;i<4;i++){
+            const y = (i+1) * perfHeight/5;
+            perfCtx.moveTo(0,y); perfCtx.lineTo(perfWidth,y);
+        }
+        perfCtx.stroke();
+
+        // waveform (speed)
+        perfCtx.beginPath();
+        perfCtx.strokeStyle = '#00bfff';
+        perfCtx.lineWidth = 2;
+        for(let i=0;i<perfData.length;i++){
+            const x = (i / (perfData.length-1)) * perfWidth;
+            const v = perfData[i]; // 0..1
+            const y = perfHeight - (v * perfHeight);
+            if(i===0) perfCtx.moveTo(x,y); else perfCtx.lineTo(x,y);
+        }
+        perfCtx.stroke();
+
+        // current value
+        const last = perfData[perfData.length-1] || 0;
+        perfCtx.fillStyle = '#fff';
+        perfCtx.font = '10px "Press Start 2P"';
+        perfCtx.fillText('Rendimiento: ' + Math.round(last*100) + '%', 6, 12);
+    }
+
+    // Public: update with raw speed (px/s) and maxSpeed
+    window.updatePerf = function(speed, maxSpeed){
+        const norm = Math.max(0, Math.min(1, (speed / (maxSpeed || 400))));
+        perfData.push(norm);
+        if(perfData.length>MAX_POINTS) perfData.shift();
+        drawPerf();
+    };
+
+    // Initialize UI immediately
+    createPerfUI();
+})();
+
+// --- Clase principal de la Escena del Juego ---
+// ----------------------
+// Background video controls
+// ----------------------
+(function(){
+    const video = document.getElementById('bgVideo');
+    const btn = document.getElementById('videoToggle');
+    if(!video || !btn) return;
+
+    // Toggle show/hide (keeps video playing even if hidden)
+    btn.addEventListener('click', ()=>{
+        const hidden = video.style.display === 'none';
+        if(hidden){
+            video.style.display = 'block';
+            btn.setAttribute('aria-pressed','false');
+            btn.textContent = '🎬 Fondo';
+        } else {
+            video.style.display = 'none';
+            btn.setAttribute('aria-pressed','true');
+            btn.textContent = '🎬 Fondo (off)';
+        }
+    });
+
+    // Ensure playback starts after user gesture if browser blocks autoplay (video is muted so usually allowed)
+    const resumeVideo = () => {
+        try { video.play().catch(()=>{}); } catch(e){}
+    };
+    document.addEventListener('pointerdown', resumeVideo, { once:true, passive:true });
+})();
+
+// ----------------------
+// Background audio helper
+// ----------------------
+(function(){
+    const audio = document.getElementById('bgAudio');
+    if(!audio) return;
+
+    // default volume (user can change via exposed fn)
+    audio.volume = 0.2;
+
+    // Ensure playback starts after a user gesture (browsers require it)
+    const tryPlay = () => {
+        // Play returns a promise; swallow rejections
+        audio.play().catch(()=>{});
+    };
+    // Try to play immediately if allowed (muted video may have already enabled gesture)
+    tryPlay();
+    // Also attach to first pointerdown to guarantee resume on mobile/desktop
+    document.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+
+    // Expose simple controls for debugging / UI
+    window.playBgAudio = () => audio.play().catch(()=>{});
+    window.pauseBgAudio = () => audio.pause();
+    window.setBgAudioVolume = (v) => { audio.volume = Math.max(0, Math.min(1, v)); };
+    window.isBgAudioPlaying = () => !audio.paused;
+
+    // Keep loop attribute so it never ends; some browsers may still stop on tab hide — we attempt to resume on visibilitychange
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !audio.paused) return; // already playing
+        if (!document.hidden) tryPlay();
+    });
+})();
+
+// ----------------------
+// Simple helpers for coin and quiz sounds
+// ----------------------
+(function(){
+    const coin = document.getElementById('coinAudio');
+    const quiz = document.getElementById('quizAudio');
+    if(coin) {
+        coin.volume = 0.8;
+        window.playCoinAudio = () => { try { coin.currentTime = 0; coin.play().catch(()=>{}); } catch(e){} };
+    } else {
+        window.playCoinAudio = () => {};
+    }
+    if(quiz) {
+        quiz.volume = 0.7;
+        window.playQuizAudio = () => { try { quiz.currentTime = 0; quiz.play().catch(()=>{}); } catch(e){} };
+    } else {
+        window.playQuizAudio = () => {};
+    }
+})();
+class GameScene extends Phaser.Scene {
+    constructor() {
+        super({ key: 'GameScene' });
+    }
+
+    preload() {
+        // Crear texturas más atractivas para los karts
+        this.createKartTextures();
+        
+        // Crear texturas para tokens y obstáculos
+        this.createTokenTexture();
+        this.createObstacleTexture();
+        this.createKnowledgeTokenTexture();
+        this.createKanbanTokenTexture();
+        
+        // Crear textura para la pista
+        this.createTrackTexture();
+        
+        // Crear textura para efectos de partículas
+        this.createParticleTexture();
+    }
+    
+    createKartTextures() {
+        // Kart azul (jugador)
+        let graphics = this.add.graphics();
+        graphics.fillStyle(0x1e88e5);
+        graphics.fillRoundedRect(0, 0, 50, 25, 5);
+        graphics.fillStyle(0x0d47a1);
+        graphics.fillRoundedRect(5, 5, 40, 15, 3);
+        graphics.fillStyle(0xff5722);
+        graphics.fillCircle(10, 12, 5);
+        graphics.fillCircle(40, 12, 5);
+        graphics.generateTexture('kartBlue', 50, 25);
+        graphics.destroy();
+        
+        // Kart rojo (oponente 1)
+        graphics = this.add.graphics();
+        graphics.fillStyle(0xe53935);
+        graphics.fillRoundedRect(0, 0, 50, 25, 5);
+        graphics.fillStyle(0xb71c1c);
+        graphics.fillRoundedRect(5, 5, 40, 15, 3);
+        graphics.fillStyle(0xff5722);
+        graphics.fillCircle(10, 12, 5);
+        graphics.fillCircle(40, 12, 5);
+        graphics.generateTexture('kartRed', 50, 25);
+        graphics.destroy();
+        
+        // Kart verde (oponente 2)
+        graphics = this.add.graphics();
+        graphics.fillStyle(0x43a047);
+        graphics.fillRoundedRect(0, 0, 50, 25, 5);
+        graphics.fillStyle(0x1b5e20);
+        graphics.fillRoundedRect(5, 5, 40, 15, 3);
+        graphics.fillStyle(0xff5722);
+        graphics.fillCircle(10, 12, 5);
+        graphics.fillCircle(40, 12, 5);
+        graphics.generateTexture('kartGreen', 50, 25);
+        graphics.destroy();
+    }
+    
+    createTokenTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0xffd700);
+        graphics.fillCircle(8, 8, 8);
+        graphics.lineStyle(2, 0xffa000);
+        graphics.strokeCircle(8, 8, 8);
+        graphics.generateTexture('token', 16, 16);
+        graphics.destroy();
+    }
+    
+    createKnowledgeTokenTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0x9c27b0);
+        graphics.fillCircle(8, 8, 8);
+        graphics.lineStyle(2, 0x7b1fa2);
+        graphics.strokeCircle(8, 8, 8);
+        graphics.fillStyle(0xffffff);
+        graphics.fillRect(5, 6, 6, 4);
+        graphics.generateTexture('knowledgeToken', 16, 16);
+        graphics.destroy();
+    }
+    
+    createKanbanTokenTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0x87ceeb);
+        graphics.fillCircle(8, 8, 8);
+        graphics.lineStyle(2, 0x4682b4);
+        graphics.strokeCircle(8, 8, 8);
+        graphics.fillStyle(0xffffff);
+        graphics.fillRect(4, 6, 8, 4);
+        graphics.generateTexture('kanbanToken', 16, 16);
+        graphics.destroy();
+    }
+    
+    createObstacleTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0x795548);
+        graphics.fillRect(0, 0, 60, 60);
+        graphics.lineStyle(3, 0x5d4037);
+        graphics.strokeRect(0, 0, 60, 60);
+        graphics.fillStyle(0x8d6e63);
+        graphics.fillRect(10, 10, 40, 40);
+        graphics.generateTexture('obstacle', 60, 60);
+        graphics.destroy();
+    }
+    
+    createTrackTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0x4caf50);
+        graphics.fillRect(0, 0, 100, 100);
+        graphics.lineStyle(5, 0x2e7d32);
+        graphics.strokeRect(0, 0, 100, 100);
+        graphics.generateTexture('track', 100, 100);
+        graphics.destroy();
+    }
+    
+    createParticleTexture() {
+        const graphics = this.add.graphics();
+        graphics.fillStyle(0xffffff);
+        graphics.fillCircle(4, 4, 4);
+        graphics.generateTexture('particle', 8, 8);
+        graphics.destroy();
+    }
+
+    create() {
+        // Inicializar misiones para el nivel actual
+        this.initializeMissions();
+        this.showLevelIntro(currentLevel);
+    }
+    
+    initializeMissions() {
+        const currentMethodology = levels[currentLevel].methodology;
+        missions[currentMethodology].forEach(mission => {
+            mission.completed = false;
+        });
+        
+        // Reiniciar estado Kanban si es nivel 2
+        if (currentLevel === 1) {
+            kanbanState = {
+                todo: 3,
+                doing: 0,
+                done: 0,
+                currentLane: 0,
+                wipViolations: 0
+            };
+            document.getElementById('kanbanBoard').style.display = 'block';
+            document.getElementById('wipLimit').style.display = 'block';
+            updateKanbanDisplay();
+        } else {
+            document.getElementById('kanbanBoard').style.display = 'none';
+            document.getElementById('wipLimit').style.display = 'none';
+        }
+    }
+    
+    showLevelIntro(levelIdx) {
+        this.children.removeAll();
+        this.cameras.main.setScroll(0, 0); 
+        const level = levels[levelIdx];
+        
+        // Actualizar indicadores de nivel y XP
+        document.getElementById('currentLevel').textContent = levelIdx + 1;
+        document.getElementById('xpDisplay').textContent = localStorage.getItem('projectplay_xp') || 0;
+        
+        // Fondo animado
+        this.add.rectangle(450, 300, 900, 600, 0x111111);
+        
+        // Efecto de título
+        const title = this.add.text(450, 150, level.name, { 
+            font: '24px "Press Start 2P"', 
+            color: '#4caf50',
+            stroke: '#000',
+            strokeThickness: 4
+        }).setOrigin(0.5);
+        
+        // Efecto de brillo en el título
+        this.tweens.add({
+            targets: title,
+            scaleX: 1.1,
+            scaleY: 1.1,
+            duration: 800,
+            yoyo: true,
+            repeat: -1
+        });
+        
+        // Descripción del nivel
+        this.add.text(450, 220, level.description, { 
+            font: '12px "Press Start 2P"', 
+            color: '#fff', 
+            align: 'center', 
+            wordWrap: { width: 660 } 
+        }).setOrigin(0.5);
+        
+        // Panel de información
+        const panel = this.add.rectangle(450, 320, 600, 150, 0x000000, 0.8);
+        panel.setStrokeStyle(3, 0x4caf50);
+        
+        // Información de metodología
+        let infoText = '';
+        switch(levelIdx) {
+            case 0:
+                infoText = 'Scrum: Metodología ágil basada en sprints\nIteraciones cortas con entregables claros';
+                break;
+            case 1:
+                infoText = 'Kanban: Flujo continuo de trabajo\nVisualiza el progreso en tableros\nLímites WIP para identificar cuellos de botella';
+                document.getElementById('kanbanBoard').style.display = 'block';
+                document.getElementById('wipLimit').style.display = 'block';
+                updateKanbanDisplay();
+                break;
+            case 2:
+                infoText = 'PMBOK: Estándar de gestión de proyectos\nIncluye 10 áreas de conocimiento';
+                break;
+        }
+        
+        this.add.text(450, 300, infoText, { 
+            font: '10px "Press Start 2P"', 
+            color: '#fff', 
+            align: 'center', 
+            lineSpacing: 8,
+            wordWrap: { width: 580 } 
+        }).setOrigin(0.5);
+        
+        // Botón de jugar con efecto
+        const btn = this.add.text(450, 400, 'INICIAR SPRINT', { 
+            font: '16px "Press Start 2P"', 
+            color: '#000', 
+            backgroundColor: '#4caf50',
+            padding: { x: 20, y: 12 } 
+        }).setOrigin(0.5).setInteractive();
+        
+        btn.on('pointerover', () => {
+            btn.setBackgroundColor('#66bb6a');
+            this.tweens.add({
+                targets: btn,
+                scaleX: 1.05,
+                scaleY: 1.05,
+                duration: 200
+            });
+        });
+        
+        btn.on('pointerout', () => {
+            btn.setBackgroundColor('#4caf50');
+            this.tweens.add({
+                targets: btn,
+                scaleX: 1,
+                scaleY: 1,
+                duration: 200
+            });
+        });
+        
+        btn.on('pointerdown', () => {
+            this.tweens.add({
+                targets: btn,
+                scaleX: 0.95,
+                scaleY: 0.95,
+                duration: 100,
+                onComplete: () => {
+                    this.startLevel(levelIdx);
+                }
+            });
+        });
+        
+        // Botón de misiones
+        const missionBtn = this.add.text(450, 450, 'VER MISIONES', { 
+            font: '12px "Press Start 2P"', 
+            color: '#000', 
+            backgroundColor: '#ff9800',
+            padding: { x: 15, y: 8 } 
+        }).setOrigin(0.5).setInteractive();
+        
+        missionBtn.on('pointerdown', () => {
+            showMissions();
+        });
+        
+        // Efectos de partículas de fondo
+        this.particles = this.add.particles('particle');
+        this.particles.createEmitter({
+            x: { min: 0, max: 900 },
+            y: { min: 0, max: 600 },
+            speed: 20,
+            scale: { start: 0.5, end: 0 },
+            alpha: { start: 0.3, end: 0 },
+            lifespan: 3000,
+            quantity: 1,
+            frequency: 100
+        });
+    }
+
+    startLevel(levelIdx) {
+        this.children.removeAll();
+        const level = levels[levelIdx];
+        this.isGameOver = false;
+        this.laps = 0;
+        this.lastLapCheck = this.time.now;
+        this.constantSpeedTime = 0;
+        this.lastSpeed = 0;
+        this.obstacleCollisions = 0;
+        this.knowledgeTokensCollected = 0;
+        this.quizPresented = false;
+        this.kanbanTokensCollected = 0;
+        this.currentLane = 0;
+        
+        // 1. Configuración del Mundo y Pista
+        this.physics.world.setBounds(0, 0, level.width, level.height);
+        
+        // Crear pista con textura repetida
+        const track = this.add.tileSprite(level.width / 2, level.height / 2, level.width, level.height, 'track');
+        track.setTint(level.color);
+        
+        // Elementos específicos del nivel Kanban
+        if (levelIdx === 1) {
+            // Dibujar carriles Kanban
+            level.lanes.forEach(lane => {
+                const laneGraphics = this.add.graphics();
+                laneGraphics.lineStyle(8, 0x87ceeb, 0.5);
+                laneGraphics.beginPath();
+                laneGraphics.moveTo(lane.x, lane.yStart);
+                laneGraphics.lineTo(lane.x, lane.yEnd);
+                laneGraphics.strokePath();
+            });
+            
+            // Mostrar UI de Kanban
+            document.getElementById('kanbanBoard').style.display = 'block';
+            document.getElementById('wipLimit').style.display = 'block';
+            updateKanbanDisplay();
+        } else {
+            document.getElementById('kanbanBoard').style.display = 'none';
+            document.getElementById('wipLimit').style.display = 'none';
+        }
+        
+        // Bordes de la pista
+        this.add.rectangle(0, 0, 50, level.height, 0x8d6e63).setOrigin(0, 0);
+        this.add.rectangle(level.width - 50, 0, 50, level.height, 0x8d6e63).setOrigin(0, 0);
+        this.add.rectangle(0, 0, level.width, 50, 0x8d6e63).setOrigin(0, 0);
+        this.add.rectangle(0, level.height - 50, level.width, 50, 0x8d6e63).setOrigin(0, 0);
+        
+        // Waypoints (Puntos de ruta para la IA, ajustados al tamaño del mundo)
+        this.waypoints = [
+            { x: 200, y: 200 }, 
+            { x: level.width - 200, y: 200 }, 
+            { x: level.width - 200, y: level.height - 200 }, 
+            { x: 200, y: level.height - 200 }
+        ];
+
+        // 2. Jugador
+        this.player = this.physics.add.sprite(level.startX, level.startY, 'kartBlue');
+        this.player.setCollideWorldBounds(true);
+        this.player.setDrag(200);
+        this.player.maxSpeed = 400;
+        this.player.baseAccel = 320;
+        this.player.grip = 0.78; 
+        this.player.driftGrip = 0.35;
+        this.player.lap = 0;
+        this.player.setScale(0.8);
+        this.player.usedDrift = false;
+
+        // 3. Oponentes (IA)
+        this.opponents = [];
+        const op1 = this.physics.add.sprite(level.startX + 50, level.startY, 'kartRed'); 
+        const op2 = this.physics.add.sprite(level.startX - 50, level.startY, 'kartGreen');
+        [op1, op2].forEach(o => { 
+            o.setDrag(100); 
+            o.speed = 200; 
+            o.nextWp = 0; 
+            o.lap = 0; 
+            o.setScale(0.8);
+            this.opponents.push(o); 
+        });
+        this.allRacers = [this.player, ...this.opponents];
+        
+        this.physics.add.collider(this.player, this.opponents);
+
+        // 4. Cámara que sigue al Jugador
+        this.cameras.main.setBounds(0, 0, level.width, level.height);
+        this.cameras.main.startFollow(this.player, true, 0.05, 0.05);
+
+        // 5. HUD Fijo (Heads-Up Display)
+        // Usamos setScrollFactor(0) para que el texto NO se mueva con la cámara
+        this.lapText = this.add.text(20, 20, `${level.name}: 0/${TOTAL_LAPS}`, { 
+            font: '12px "Press Start 2P"', 
+            color: '#fff',
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            padding: { x: 10, y: 5 }
+        }).setScrollFactor(0);
+        
+        this.speedText = this.add.text(20, 60, 'VELOCIDAD: 0', { 
+            font: '12px "Press Start 2P"', 
+            color: '#fff',
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            padding: { x: 10, y: 5 }
+        }).setScrollFactor(0);
+        
+        this.positionText = this.add.text(700, 20, 'POS: 1/3', { 
+            font: '12px "Press Start 2P"', 
+            color: '#fff', 
+            backgroundColor: 'rgba(0,0,0,0.7)',
+            padding: { x: 10, y: 5 }
+        }).setScrollFactor(0);
+        
+        // 6. Controles y Partículas
+        this.cursors = this.input.keyboard.createCursorKeys();
+        this.driftKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+        this.spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+        
+        this.particles = this.add.particles('particle');
+        this.player.emitter = this.particles.createEmitter({ 
+            x: this.player.x, 
+            y: this.player.y, 
+            speed: { min: -50, max: 50 }, 
+            scale: { start: 0.8, end: 0 }, 
+            alpha: { start: 0.8, end: 0 }, 
+            lifespan: 600, 
+            quantity: 0 
+        });
+
+        // 7. Tokens y Obstáculos
+        this.tokens = this.physics.add.group();
+        level.tokenPos.forEach(pos => { 
+            const t = this.physics.add.sprite(pos.x, pos.y, 'token'); 
+            t.body.setImmovable(true); 
+            t.setScale(1.2);
+            // Animación de flotación para los tokens
+            this.tweens.add({
+                targets: t,
+                y: pos.y - 10,
+                duration: 1000,
+                yoyo: true,
+                repeat: -1
+            });
+            this.tokens.add(t); 
+        });
+        this.physics.add.overlap(this.player, this.tokens, this.collectToken, null, this);
+
+        // 8. Tokens de conocimiento
+        this.knowledgeTokens = this.physics.add.group();
+        // Añadir tokens de conocimiento en posiciones aleatorias
+        for (let i = 0; i < 3; i++) {
+            const x = Phaser.Math.Between(100, level.width - 100);
+            const y = Phaser.Math.Between(100, level.height - 100);
+            const kt = this.physics.add.sprite(x, y, 'knowledgeToken');
+            kt.body.setImmovable(true);
+            kt.setScale(1.2);
+            
+            // Animación especial para tokens de conocimiento
+            this.tweens.add({
+                targets: kt,
+                y: kt.y - 15,
+                duration: 1200,
+                yoyo: true,
+                repeat: -1
+            });
+            
+            this.tweens.add({
+                targets: kt,
+                rotation: Math.PI * 2,
+                duration: 2000,
+                repeat: -1
+            });
+            
+            this.knowledgeTokens.add(kt);
+        }
+        this.physics.add.overlap(this.player, this.knowledgeTokens, this.collectKnowledgeToken, null, this);
+
+        // 9. Tokens de Kanban (solo en nivel 2)
+        if (levelIdx === 1) {
+            this.kanbanTokens = this.physics.add.group();
+            // Añadir tokens de Kanban en posiciones específicas
+            const kanbanTokenPositions = [
+                { x: 400, y: 300 },
+                { x: 900, y: 600 },
+                { x: 1400, y: 400 }
+            ];
+            
+            kanbanTokenPositions.forEach(pos => {
+                const kt = this.physics.add.sprite(pos.x, pos.y, 'kanbanToken');
+                kt.body.setImmovable(true);
+                kt.setScale(1.3);
+                
+                // Animación especial para tokens de Kanban
+                this.tweens.add({
+                    targets: kt,
+                    y: kt.y - 20,
+                    duration: 1500,
+                    yoyo: true,
+                    repeat: -1
+                });
+                
+                this.tweens.add({
+                    targets: kt,
+                    rotation: Math.PI * 2,
+                    duration: 2500,
+                    repeat: -1
+                });
+                
+                this.kanbanTokens.add(kt);
+            });
+            this.physics.add.overlap(this.player, this.kanbanTokens, this.collectKanbanToken, null, this);
+        }
+
+        this.obstacles = this.physics.add.group();
+        level.obstacles.forEach(pos => { 
+            const o = this.physics.add.sprite(pos.x, pos.y, 'obstacle'); 
+            o.body.setImmovable(true); 
+            this.obstacles.add(o); 
+        });
+        this.physics.add.collider(this.player, this.obstacles, this.hitObstacle, null, this);
+        
+        // 10. Zona de Meta (simulada en la posición inicial)
+        this.finishLine = this.add.rectangle(level.startX, level.startY, 50, 300, 0xffffff, 0.5);
+        this.physics.world.enable(this.finishLine);
+        this.finishLine.body.setImmovable(true);
+        this.physics.add.overlap(this.player, this.finishLine, this.checkLap, null, this);
+        
+        // Añadir bandera de meta
+        const flag = this.add.rectangle(level.startX, level.startY - 150, 10, 100, 0xff0000);
+        flag.setStrokeStyle(2, 0xffffff);
+        
+        // Efecto de inicio de carrera
+        this.cameras.main.flash(500, 255, 255, 255);
+        this.cameras.main.shake(300, 0.01);
+        
+        // Temporizador para la misión de velocidad constante
+        this.constantSpeedTimer = this.time.addEvent({
+            delay: 100,
+            callback: this.checkConstantSpeed,
+            callbackScope: this,
+            loop: true
+        });
+        
+        // Temporizador para la misión de tiempo
+        this.levelStartTime = this.time.now;
+        
+        // Temporizador para verificar carriles Kanban
+        if (levelIdx === 1) {
+            this.kanbanLaneTimer = this.time.addEvent({
+                delay: 500,
+                callback: this.checkKanbanLane,
+                callbackScope: this,
+                loop: true
+            });
+        }
+    }
+
+    collectToken(player, token) {
+        token.destroy();
+        let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+        xp += 10;
+        localStorage.setItem('projectplay_xp', xp);
+        document.getElementById('xpDisplay').textContent = xp;
+        
+    this.player.emitter.explode(8, token.x, token.y);
+    // reproducir sonido de moneda si está disponible
+    if (window.playCoinAudio) { try { window.playCoinAudio(); } catch(e){} }
+        
+        const floatingText = this.add.text(token.x, token.y - 30, '+10 XP', { 
+            font: '10px "Press Start 2P"', 
+            color: '#ffc107', 
+            backgroundColor: '#000',
+            padding: { x: 5, y: 3 }
+        }).setOrigin(0.5).setDepth(10).setAlpha(1);
+        
+        this.tweens.add({ 
+            targets: floatingText, 
+            y: floatingText.y - 40, 
+            alpha: 0, 
+            duration: 1000, 
+            onComplete: t => t.targets[0].destroy() 
+        });
+        
+        // Efecto de sonido visual
+        this.cameras.main.shake(100, 0.005);
+    }
+
+    collectKnowledgeToken(player, token) {
+        token.destroy();
+        this.knowledgeTokensCollected++;
+        
+        // Mostrar concepto aleatorio de la metodología actual
+        const methodology = levels[currentLevel].methodology;
+        const concepts = knowledgeBase[methodology];
+        const randomConcept = concepts[Math.floor(Math.random() * concepts.length)];
+        
+        showKnowledgePanel(randomConcept.term, randomConcept.definition);
+        
+        // Actualizar misión si corresponde
+        const currentMethodology = levels[currentLevel].methodology;
+        if (this.knowledgeTokensCollected >= 2) {
+            missions[currentMethodology].forEach(mission => {
+                if (mission.description.includes("tokens de conocimiento") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+        
+        this.player.emitter.explode(8, token.x, token.y);
+        
+        const floatingText = this.add.text(token.x, token.y - 30, 'CONOCIMIENTO +', { 
+            font: '10px "Press Start 2P"', 
+            color: '#9c27b0', 
+            backgroundColor: '#000',
+            padding: { x: 5, y: 3 }
+        }).setOrigin(0.5).setDepth(10).setAlpha(1);
+        
+        this.tweens.add({ 
+            targets: floatingText, 
+            y: floatingText.y - 40, 
+            alpha: 0, 
+            duration: 1000, 
+            onComplete: t => t.targets[0].destroy() 
+        });
+    }
+
+    collectKanbanToken(player, token) {
+        token.destroy();
+        this.kanbanTokensCollected++;
+        
+        // Mover tarea en el tablero Kanban
+        if (this.kanbanTokensCollected % 2 === 1) {
+            // Token impar: Mover de "Por hacer" a "En progreso"
+            moveKanbanTask();
+            
+            const floatingText = this.add.text(token.x, token.y - 30, 'TAREA INICIADA', { 
+                font: '10px "Press Start 2P"', 
+                color: '#87ceeb', 
+                backgroundColor: '#000',
+                padding: { x: 5, y: 3 }
+            }).setOrigin(0.5).setDepth(10).setAlpha(1);
+            
+            this.tweens.add({ 
+                targets: floatingText, 
+                y: floatingText.y - 40, 
+                alpha: 0, 
+                duration: 1000, 
+                onComplete: t => t.targets[0].destroy() 
+            });
+        } else {
+            // Token par: Mover de "En progreso" a "Hecho"
+            completeKanbanTask();
+            
+            const floatingText = this.add.text(token.x, token.y - 30, 'TAREA COMPLETADA', { 
+                font: '10px "Press Start 2P"', 
+                color: '#4caf50', 
+                backgroundColor: '#000',
+                padding: { x: 5, y: 3 }
+            }).setOrigin(0.5).setDepth(10).setAlpha(1);
+            
+            this.tweens.add({ 
+                targets: floatingText, 
+                y: floatingText.y - 40, 
+                alpha: 0, 
+                duration: 1000, 
+                onComplete: t => t.targets[0].destroy() 
+            });
+        }
+        
+        this.player.emitter.explode(8, token.x, token.y);
+        
+        // Efecto de sonido visual
+        this.cameras.main.shake(100, 0.005);
+    }
+
+    hitObstacle(player, obstacle) {
+        player.body.velocity.scale(0.3);
+        const hitAngle = Phaser.Math.Angle.Between(obstacle.x, obstacle.y, player.x, player.y);
+        this.physics.velocityFromRotation(hitAngle, 100, player.body.velocity);
+        
+        this.obstacleCollisions++;
+        
+        // Efecto visual de choque
+        this.cameras.main.shake(200, 0.02);
+        this.cameras.main.flash(100, 255, 0, 0);
+    }
+    
+    checkLap(player, finishLine) {
+        // Evita contar varias vueltas en una sola colisión
+        if (this.time.now > this.lastLapCheck + 1500) { 
+            this.laps++;
+            player.lap = this.laps; // Actualiza la propiedad de la vuelta del jugador
+            this.lastLapCheck = this.time.now;
+
+            // Verificar misiones relacionadas con vueltas
+            const currentMethodology = levels[currentLevel].methodology;
+            
+            // Misión: Completar vuelta sin chocar (solo para Scrum)
+            if (currentMethodology === 'scrum' && this.obstacleCollisions === 0) {
+                missions[currentMethodology].forEach(mission => {
+                    if (mission.description.includes("sin chocar") && !mission.completed) {
+                        mission.completed = true;
+                        updateMissionsDisplay();
+                        
+                        // Recompensa de XP
+                        let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                        xp += mission.xp;
+                        localStorage.setItem('projectplay_xp', xp);
+                        document.getElementById('xpDisplay').textContent = xp;
+                    }
+                });
+            }
+            
+            // Misión: Completar vuelta en menos de 60 segundos (solo para Kanban)
+            if (currentMethodology === 'kanban') {
+                const lapTime = (this.time.now - this.levelStartTime) / 1000;
+                if (lapTime < 60) {
+                    missions[currentMethodology].forEach(mission => {
+                        if (mission.description.includes("menos de 60 segundos") && !mission.completed) {
+                            mission.completed = true;
+                            updateMissionsDisplay();
+                            
+                            // Recompensa de XP
+                            let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                            xp += mission.xp;
+                            localStorage.setItem('projectplay_xp', xp);
+                            document.getElementById('xpDisplay').textContent = xp;
+                        }
+                    });
+                }
+                this.levelStartTime = this.time.now; // Reiniciar temporizador para la siguiente vuelta
+            }
+            
+            // Presentar quiz después de la primera vuelta si no se ha hecho
+            if (this.laps === 1 && !this.quizPresented) {
+                this.presentQuiz();
+            }
+
+            if (this.laps >= TOTAL_LAPS) {
+                this.endLevel();
+            } else {
+                this.lapText.setText(`${levels[currentLevel].name}: ${this.laps}/${TOTAL_LAPS}`);
+                
+                // Efecto visual al completar vuelta
+                this.cameras.main.flash(300, 0, 255, 0);
+            }
+            
+            // Reiniciar contador de colisiones para la siguiente vuelta
+            this.obstacleCollisions = 0;
+        }
+    }
+    
+    presentQuiz() {
+        this.quizPresented = true;
+        const methodology = levels[currentLevel].methodology;
+        const questions = quizQuestions[methodology];
+        const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+        
+        showQuiz(randomQuestion);
+    }
+    
+    checkConstantSpeed() {
+        const vx = this.player.body.velocity.x, vy = this.player.body.velocity.y;
+        const currentSpeed = Math.sqrt(vx * vx + vy * vy);
+        
+        // Verificar si la velocidad es constante (dentro de un rango)
+        if (Math.abs(currentSpeed - this.lastSpeed) < 10 && currentSpeed > 100) {
+            this.constantSpeedTime += 100;
+        } else {
+            this.constantSpeedTime = 0;
+        }
+        
+        this.lastSpeed = currentSpeed;
+        
+        // Si se mantiene velocidad constante por 10 segundos, completar misión (solo para Kanban)
+        if (this.constantSpeedTime >= 10000 && levels[currentLevel].methodology === 'kanban') {
+            const currentMethodology = levels[currentLevel].methodology;
+            missions[currentMethodology].forEach(mission => {
+                if (mission.description.includes("velocidad constante") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                    
+                    // Reiniciar temporizador
+                    this.constantSpeedTime = 0;
+                }
+            });
+        }
+    }
+    
+    checkKanbanLane() {
+        if (currentLevel !== 1) return;
+        
+        const playerX = this.player.x;
+        const lanes = levels[1].lanes;
+        let newLane = -1;
+        
+        // Determinar en qué carril está el jugador
+        for (let i = 0; i < lanes.length; i++) {
+            const lane = lanes[i];
+            if (playerX >= lane.x - lane.width/2 && playerX <= lane.x + lane.width/2) {
+                newLane = i;
+                break;
+            }
+        }
+        
+        // Si cambió de carril, actualizar el estado
+        if (newLane !== -1 && newLane !== this.currentLane) {
+            this.currentLane = newLane;
+            kanbanState.currentLane = newLane;
+            
+            // Efecto visual al cambiar de carril
+            this.cameras.main.flash(100, 135, 206, 235);
+        }
+    }
+
+    update(time, delta) {
+        if (!this.player || this.isGameOver) return;
+        
+        // 1. Lógica de movimiento del jugador
+        const vx = this.player.body.velocity.x, vy = this.player.body.velocity.y;
+        const v = Math.sqrt(vx * vx + vy * vy);
+
+        const forward = this.cursors.up.isDown;
+        const braking = this.cursors.down.isDown;
+        const left = this.cursors.left.isDown;
+        const right = this.cursors.right.isDown;
+        const drifting = this.driftKey.isDown;
+        
+        // Registrar si se usó drift (para misión de PMBOK)
+        if (drifting) {
+            this.player.usedDrift = true;
+        }
+
+        let turnSpeed = 0.07 * (drifting ? 1.3 : 1);
+        if (left) this.player.rotation -= turnSpeed;
+        if (right) this.player.rotation += turnSpeed;
+
+        if (forward) this.physics.velocityFromRotation(this.player.rotation, this.player.baseAccel, this.player.body.acceleration);
+        else if (braking) this.physics.velocityFromRotation(this.player.rotation, -120, this.player.body.acceleration);
+        else this.player.setAcceleration(0);
+
+        if (v > this.player.maxSpeed) this.player.body.velocity.scale(this.player.maxSpeed / v);
+
+        this.speedText.setText('VELOCIDAD: ' + Math.round(v));
+    // Update performance graph and reactive audio (speed-based)
+    if (window.updatePerf) window.updatePerf(v, this.player.maxSpeed);
+        
+        // Efectos de partículas al derrapar o frenar
+        if (drifting || braking) { 
+            this.player.emitter.emitParticleAt(this.player.x, this.player.y, 2); 
+            
+            // Cambiar color de partículas según la acción
+            if (drifting) {
+                this.player.emitter.setTint(0x00bfff);
+            } else {
+                this.player.emitter.setTint(0xff5722);
+            }
+        }
+        
+        // Tecla ESPACIO para mostrar misiones
+        if (Phaser.Input.Keyboard.JustDown(this.spaceKey)) {
+            showMissions();
+        }
+
+        // 2. Movimiento de la IA (Oponentes)
+        this.opponents.forEach(op => {
+            // --- Lógica de Detección de Ataque/Jugador ---
+            const distToPlayer = Phaser.Math.Distance.Between(op.x, op.y, this.player.x, this.player.y);
+            let targetX, targetY;
+            let currentSpeed = op.speed;
+            let maxTurnSpeed = 0.04;
+            let isAggressive = false;
+
+            if (distToPlayer < 300) {
+                // Modo agresivo: Intercepta al jugador
+                targetX = this.player.x;
+                targetY = this.player.y;
+                isAggressive = true;
+                currentSpeed *= 1.1; 
+                maxTurnSpeed = 0.05; 
+            } else {
+                // Modo Waypoint: Sigue la pista
+                const wp = this.waypoints[op.nextWp];
+                targetX = wp.x;
+                targetY = wp.y;
+                currentSpeed = op.speed;
+                maxTurnSpeed = 0.04;
+
+                const distToWaypoint = Phaser.Math.Distance.Between(op.x, op.y, targetX, targetY);
+                
+                // Frenado al acercarse al waypoint
+                if (distToWaypoint < 150) {
+                    currentSpeed = Phaser.Math.Linear(100, op.speed, distToWaypoint / 150);
+                }
+                
+                // Transición al siguiente waypoint
+                if (distToWaypoint < 50) { 
+                    op.nextWp = (op.nextWp + 1) % this.waypoints.length; 
+                    // Si vuelve al waypoint 0, suma una vuelta
+                    if (op.nextWp === 0) { op.lap++; }
+                }
+            }
+
+            // --- Lógica de Conducción Basada en el Objetivo ---
+            const angleToTarget = Phaser.Math.Angle.Between(op.x, op.y, targetX, targetY);
+            const angleDelta = Phaser.Math.Angle.Wrap(angleToTarget - op.rotation);
+            
+            // Ajustar la rotación
+            op.rotation += Phaser.Math.Clamp(angleDelta, -maxTurnSpeed, maxTurnSpeed);
+            
+            // Ajustar la velocidad para curvas (solo si NO es agresivo)
+            if (!isAggressive && Math.abs(angleDelta) > 0.5) { 
+                currentSpeed *= 0.7;
+            }
+
+            this.physics.velocityFromRotation(op.rotation, currentSpeed, op.body.velocity);
+        });
+        
+        // 3. Lógica de Posicionamiento (HUD)
+        const positions = this.calculateRacePosition();
+        const playerPosition = positions.findIndex(r => r.racer === this.player) + 1;
+        this.positionText.setText(`POS: ${playerPosition}/${this.allRacers.length}`);
+        
+        // Verificar misión de terminar en primer lugar (solo para PMBOK)
+        if (playerPosition === 1 && levels[currentLevel].methodology === 'pmbok') {
+            const currentMethodology = levels[currentLevel].methodology;
+            missions[currentMethodology].forEach(mission => {
+                if (mission.description.includes("primer lugar") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+    }
+
+    calculateRacePosition() {
+        // Asigna métricas de puntuación a cada corredor
+        this.allRacers.forEach(racer => {
+            const currentWaypointIndex = racer.nextWp || 0;
+            // Para el jugador, usamos el punto 0 como su "próximo waypoint" después de la meta
+            const nextWp = racer.nextWp !== undefined ? racer.nextWp : 0; 
+            const previousWaypointIndex = (nextWp - 1 + this.waypoints.length) % this.waypoints.length;
+            const previousWp = this.waypoints[previousWaypointIndex];
+            const currentWp = this.waypoints[nextWp];
+
+            // Para el jugador, necesitamos asegurarnos de que el waypoint exista
+            if (!previousWp || !currentWp) return;
+
+            // Distancia del segmento y distancia restante
+            const segmentDistance = Phaser.Math.Distance.Between(previousWp.x, previousWp.y, currentWp.x, currentWp.y) || 1; 
+            const remainingDistance = Phaser.Math.Distance.Between(racer.x, racer.y, currentWp.x, currentWp.y);
+            
+            // Distancia avanzada en el segmento actual
+            const segmentProgress = Math.max(0, segmentDistance - remainingDistance);
+            
+            // Score: Vueltas (x1M) + Waypoint pasado (x10k) + Progreso en el segmento
+            racer.score = (racer.lap * 1000000) + (previousWaypointIndex * 10000) + segmentProgress;
+            racer.racer = racer; 
+        });
+
+        // Ordenar: Mayor score (b.score - a.score) = Primer lugar
+        const sortedRacers = this.allRacers.sort((a, b) => b.score - a.score);
+
+        return sortedRacers;
+    }
+
+    endLevel() {
+        this.isGameOver = true;
+        this.input.keyboard.shutdown();
+        
+        // Verificar misión de no usar drift (solo para PMBOK)
+        if (levels[currentLevel].methodology === 'pmbok' && !this.player.usedDrift) {
+            const currentMethodology = levels[currentLevel].methodology;
+            missions[currentMethodology].forEach(mission => {
+                if (mission.description.includes("sin usar drift") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+        
+        // Verificar misión de respetar límite WIP (solo para Kanban)
+        if (levels[currentLevel].methodology === 'kanban' && kanbanState.wipViolations === 0) {
+            const currentMethodology = levels[currentLevel].methodology;
+            missions[currentMethodology].forEach(mission => {
+                if (mission.description.includes("Respeta el límite WIP") && !mission.completed) {
+                    mission.completed = true;
+                    updateMissionsDisplay();
+                    
+                    // Recompensa de XP
+                    let xp = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+                    xp += mission.xp;
+                    localStorage.setItem('projectplay_xp', xp);
+                    document.getElementById('xpDisplay').textContent = xp;
+                }
+            });
+        }
+        
+        // Ocultar UI de Kanban
+        document.getElementById('kanbanBoard').style.display = 'none';
+        document.getElementById('wipLimit').style.display = 'none';
+        
+        // La interfaz de fin de nivel siempre se muestra en la pantalla
+        const overlay = this.add.rectangle(450, 300, 900, 600, 0x000000, 0.8).setScrollFactor(0).setDepth(20);
+        
+        const totalXP = parseInt(localStorage.getItem('projectplay_xp')) || 0;
+        
+        // Panel de resultados
+        const panel = this.add.rectangle(450, 300, 600, 350, 0x1a237e, 0.9).setScrollFactor(0).setDepth(21);
+        panel.setStrokeStyle(3, 0x4caf50);
+        
+        this.add.text(450, 200, `¡NIVEL COMPLETADO!`, { 
+            font: '20px "Press Start 2P"', 
+            color: '#4caf50',
+            stroke: '#000',
+            strokeThickness: 4
+        }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
+        
+        this.add.text(450, 250, `${levels[currentLevel].name}`, { 
+            font: '16px "Press Start 2P"', 
+            color: '#fff' 
+        }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
+        
+        this.add.text(450, 300, `XP total: ${totalXP}`, { 
+            font: '14px "Press Start 2P"', 
+            color: '#ffc107' 
+        }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
+        
+        // Mostrar resumen de misiones completadas
+        const currentMethodology = levels[currentLevel].methodology;
+        let completedMissions = 0;
+        missions[currentMethodology].forEach(mission => {
+            if (mission.completed) completedMissions++;
+        });
+        
+        this.add.text(450, 330, `Misiones: ${completedMissions}/${missions[currentMethodology].length}`, { 
+            font: '12px "Press Start 2P"', 
+            color: '#fff' 
+        }).setOrigin(0.5).setScrollFactor(0).setDepth(22);
+        
+        // Efectos de confeti
+        this.particles = this.add.particles('particle');
+        this.particles.createEmitter({
+            x: { min: 0, max: 900 },
+            y: -10,
+            speedY: { min: 100, max: 300 },
+            speedX: { min: -100, max: 100 },
+            scale: { start: 0.5, end: 0 },
+            alpha: { start: 1, end: 0 },
+            lifespan: 3000,
+            quantity: 5,
+            frequency: 100,
+            tint: [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff]
+        }).setScrollFactor(0);
+
+        currentLevel++;
+        if (currentLevel >= levels.length) {
+            const btn = this.add.text(450, 370, 'VOLVER AL INICIO', { 
+                font: '14px "Press Start 2P"', 
+                color: '#000', 
+                backgroundColor: '#4caf50', 
+                padding: { x: 20, y: 10 } 
+            }).setOrigin(0.5).setScrollFactor(0).setDepth(22).setInteractive();
+            
+            btn.on('pointerover', () => {
+                btn.setBackgroundColor('#66bb6a');
+            });
+            
+            btn.on('pointerout', () => {
+                btn.setBackgroundColor('#4caf50');
+            });
+            
+            btn.on('pointerdown', () => { 
+                currentLevel = 0; 
+                this.scene.restart(); 
+            });
+        } else {
+            const btn = this.add.text(450, 370, 'SIGUIENTE NIVEL', { 
+                font: '14px "Press Start 2P"', 
+                color: '#000', 
+                backgroundColor: '#4caf50', 
+                padding: { x: 20, y: 10 } 
+            }).setOrigin(0.5).setScrollFactor(0).setDepth(22).setInteractive();
+            
+            btn.on('pointerover', () => {
+                btn.setBackgroundColor('#66bb6a');
+            });
+            
+            btn.on('pointerout', () => {
+                btn.setBackgroundColor('#4caf50');
+            });
+            
+            btn.on('pointerdown', () => this.showLevelIntro(currentLevel));
+        }
+    }
+}
+// --- Fin de la Clase de Escena ---
+
+const config = {
+    type: Phaser.AUTO,
+    parent: 'gameContainer',
+    width: 900,
+    height: 600,
+    physics: {
+        default: 'arcade',
+        arcade: {
+            gravity: { y: 0 },
+            debug: false // Cambia a 'true' para ver los cuerpos de colisión y waypoints
+        }
+    },
+    scene: GameScene
+};
+
+let game = new Phaser.Game(config);
+</script>
+
+</body>
+</html>

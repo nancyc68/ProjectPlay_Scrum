@@ -1,0 +1,68 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProjectPlay — Temas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header>
+        <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+        <h1>ProjectPlay</h1>
+        <nav class="dropdown" id="dropdownMenu" aria-label="Opciones de menú">
+            <a href="perfil_meta.html">Perfil</a>
+            <a href="#">Configuración</a>
+            <a href="#">Ayuda</a>
+            <a href="login.html">Cerrar sesión</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2 class="page-heading">Elige la Metodología que quieres aprender</h2>
+
+        <div class="grid">
+            <a class="card" href="pmbok.html" aria-label="Ir a PMBOK">
+                <div class="card-icon">📘</div>
+                <h2>PMBOK</h2>
+                <p>Guía de gestión de proyectos con buenas prácticas globales y enfoque estructurado.</p>
+            </a>
+
+            <a class="card" href="scrum_reto.html" aria-label="Ir a Mini-Reto Scrum">
+                <div class="card-icon">⚡</div>
+                <h2>SCRUM</h2>
+                <p>Metodología ágil basada en iteraciones, colaboración y mejora continua.</p>
+            </a>
+
+            <a class="card" href="kart3.html" aria-label="Ir al juego Kart Demo">
+                <div class="card-icon">🏎️</div>
+                <h2>KART</h2>
+                <p>Prototipo jugable tipo kart con oponentes IA y power-ups (demo).</p>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // Mostrar/ocultar menú desplegable
+        const menuBtn = document.getElementById('menuBtn');
+        const dropdown = document.getElementById('dropdownMenu');
+        let menuVisible = false;
+
+        menuBtn.addEventListener('click', () => {
+            menuVisible = !menuVisible;
+            dropdown.classList.toggle('visible', menuVisible);
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+                dropdown.classList.remove('visible');
+                menuVisible = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

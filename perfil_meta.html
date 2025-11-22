@@ -1,0 +1,65 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProjectPlay — Perfil y Meta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> <link rel="stylesheet" href="styles.css">
+</head>
+<body class="profile-page"> <header>
+        <h1>Configuración Inicial</h1>
+        <a href="temas.html" class="menu-btn skip-btn">Saltar »</a>
+    </header>
+
+    <main>
+        <div class="profile-card">
+            <h2>¡Casi listo para empezar!</h2>
+            <p>Configura tu nombre y establece una meta de aprendizaje para personalizar tu experiencia.</p>
+
+            <form id="profileForm">
+                <div class="field">
+                    <label for="name">Tu Nombre</label>
+                    <input type="text" id="name" required placeholder="Ej: Juan Pérez">
+                </div>
+
+                <div class="field">
+                    <label for="goal">Mi Meta de Aprendizaje</label>
+                    <select id="goal" required>
+                        <option value="" disabled selected>Selecciona tu objetivo...</option>
+                        <option value="basico">Nociones básicas de Scrum</option>
+                        <option value="rol">Dominar un Rol Específico (Ej: Product Owner)</option>
+                        <option value="certificacion">Prepararme para una Certificación</option>
+                        <option value="practica">Solo quiero practicar mini-retos</option>
+                    </select>
+                </div>
+                
+                <div class="btn-container">
+                    <button type="submit" class="btn">Guardar y Continuar</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const goal = document.getElementById('goal').value;
+
+            if (name === "" || goal === "") {
+                alert("Por favor, ingresa tu nombre y selecciona una meta.");
+                return;
+            }
+
+            // Simulación de guardado de datos y redirección
+            localStorage.setItem('projectplay_username', name); // Guardar nombre
+            alert(`¡Bienvenido, ${name}! Tu meta ha sido guardada. Ahora elige tu primer tema.`);
+            
+            // Redirige a la pantalla de selección de temas (Sprint 1.2)
+            window.location.href = 'temas.html'; 
+        });
+    </script>
+</body>
+</html>

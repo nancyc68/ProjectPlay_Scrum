@@ -1,0 +1,181 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ProjectPlay — Mini-Reto Scrum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+    <h1>Mini-Reto: Sprint Planning</h1>
+    <nav class="dropdown" id="dropdownMenu" aria-label="Opciones de menú">
+      <a href="#">Perfil</a>
+      <a href="#">Configuración</a>
+      <a href="#">Ayuda</a>
+      <a href="../temas.html">Volver a Temas</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="content-wrap">
+      <div class="card">
+        <h2 class="card-title">Tarea: Definición de Sprint Backlog (Sprint 2.2)</h2>
+        <p class="lead-text">Como <strong>Product Owner</strong>, debes seleccionar las tareas con mayor valor del <strong>Product Backlog</strong> para el próximo <strong>Sprint</strong> y asignarlas al equipo. Selecciona exactamente <strong>tres</strong> tareas.</p>
+
+        <div class="backlog-container">
+          <div class="backlog-col">
+            <h3>Product Backlog (Tareas Disponibles)</h3>
+            <div class="task" data-id="1">Configurar entorno de desarrollo inicial</div>
+            <div class="task" data-id="2">Crear flujo de pago (Alto Valor)</div>
+            <div class="task" data-id="3">Revisión de textos legales (Bajo Valor)</div>
+            <div class="task" data-id="4">Diseñar el logo de la aplicación</div>
+            <div class="task" data-id="5">Implementar inicio de sesión con Google (Alto Valor)</div>
+            <div class="task" data-id="6">Optimización de imágenes (Medio Valor)</div>
+          </div>
+
+          <div class="backlog-col sprint">
+            <h3>Sprint Backlog (Seleccionadas: <span id="selectionCount">0</span>/3)</h3>
+            <div id="sprintBacklogList" class="sprint-list">
+              <p id="placeholder" class="placeholder">Haz clic en 3 tareas de la izquierda.</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="evaluateBtn" class="btn evaluate-btn">
+          Terminar y Evaluar Progreso (Sprint 2.1)
+        </button>
+
+        <div id="feedbackPanel" class="hidden">
+          <h3 class="feedback-title">📈 Resultado de Evaluación (Sprint 2.1)</h3>
+          <div id="feedbackBox" class="feedback-box"></div>
+
+          <div id="suggestionBox" class="feedback-box error suggestion-box">
+            <p><strong><span class="suggestion-icon">💡</span> Sugerencia Personalizada (Sprint 2.3)</strong></p>
+            <p id="suggestionText"></p>
+          </div>
+          <a href="temas.html" class="btn secondary back-to-temas">Volver a Temas</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Menú (Reutilizar el script del menú del archivo anterior)
+    const menuBtn = document.getElementById('menuBtn');
+    const dropdown = document.getElementById('dropdownMenu');
+    let menuVisible = false;
+
+    menuBtn.addEventListener('click', () => {
+      menuVisible = !menuVisible;
+      dropdown.classList.toggle('visible', menuVisible);
+    });
+    document.addEventListener('click', (e) => {
+      if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+        dropdown.classList.remove('visible');
+        menuVisible = false;
+      }
+    });
+
+    // Lógica del Mini-Reto y Evaluación (Sprint 2.2, 2.1, 2.3)
+    const tasks = document.querySelectorAll('.task');
+    const sprintBacklogList = document.getElementById('sprintBacklogList');
+    const selectionCountSpan = document.getElementById('selectionCount');
+    const placeholder = document.getElementById('placeholder');
+    const evaluateBtn = document.getElementById('evaluateBtn');
+    const feedbackPanel = document.getElementById('feedbackPanel');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const suggestionBox = document.getElementById('suggestionBox');
+    const suggestionText = document.getElementById('suggestionText');
+
+    let selectedTaskIds = new Set();
+    const MAX_TASKS = 3;
+    // Tareas correctas para el feedback
+    const correctTasks = ['2', '5', '6'];
+
+    // Tarea: Prácticas guiadas (seleccionar 3 tareas)
+    tasks.forEach(task => {
+      task.addEventListener('click', () => {
+        const id = task.getAttribute('data-id');
+
+        if (task.classList.contains('selected')) {
+          // Deseleccionar
+          task.classList.remove('selected');
+          selectedTaskIds.delete(id);
+        } else if (selectedTaskIds.size < MAX_TASKS) {
+          // Seleccionar
+          task.classList.add('selected');
+          selectedTaskIds.add(id);
+        }
+
+        updateSprintBacklogView();
+      });
+    });
+
+    function updateSprintBacklogView() {
+      selectionCountSpan.textContent = selectedTaskIds.size;
+      sprintBacklogList.innerHTML = '';
+
+      if (selectedTaskIds.size === 0) {
+        placeholder.classList.remove('hidden');
+      } else {
+        placeholder.classList.add('hidden');
+        selectedTaskIds.forEach(id => {
+          const taskElement = document.querySelector(`.task[data-id="${id}"]`);
+          const newElement = document.createElement('div');
+          newElement.textContent = taskElement.textContent;
+          newElement.classList.add('sprint-item');
+          sprintBacklogList.appendChild(newElement);
+        });
+      }
+
+      evaluateBtn.disabled = selectedTaskIds.size !== MAX_TASKS;
+    }
+
+    // Tarea: Evaluar Progreso y Sugerencias (Sprint 2.1 y 2.3)
+    evaluateBtn.addEventListener('click', () => {
+      if (selectedTaskIds.size !== MAX_TASKS) return;
+
+      evaluateBtn.disabled = true;
+      feedbackPanel.classList.remove('hidden');
+
+      const userSelection = Array.from(selectedTaskIds);
+      let correctCount = 0;
+      userSelection.forEach(id => {
+        if (correctTasks.includes(id)) {
+          correctCount++;
+        }
+      });
+
+      // Retroalimentación automática
+      if (correctCount === MAX_TASKS) {
+        // Caso de éxito
+        feedbackBox.className = 'feedback-box success';
+        feedbackBox.innerHTML = '🎉 <strong>¡Éxito!</strong> Seleccionaste las 3 tareas de mayor valor. Tu Sprint está bien enfocado.';
+        suggestionBox.style.display = 'none';
+      } else {
+        // Caso de error
+        feedbackBox.className = 'feedback-box error';
+        feedbackBox.innerHTML = `⚠️ <strong>Error en la Planificación.</strong> Seleccionaste ${correctCount} de ${MAX_TASKS} tareas correctas.`;
+
+        // Sugerencia personalizada
+        suggestionBox.classList.remove('hidden');
+        if (userSelection.includes('3')) { // Si seleccionó "Revisión de textos legales"
+          suggestionText.textContent = 'Parece que priorizaste una tarea de bajo valor ("Textos Legales"). En Scrum, enfócate en tareas que entreguen valor al usuario lo antes posible (e.g., pagos e inicio de sesión).';
+        } else if (correctCount === 2) {
+          suggestionText.textContent = 'Estuviste cerca. Recuerda que la complejidad del desarrollo inicial ("Entorno de Desarrollo") puede ser una trampa. Prioriza funcionalidades que el usuario pueda ver y usar (features).';
+        } else {
+          suggestionText.textContent = 'Revisa el principio de "Valor de Negocio". Un buen Product Owner siempre elige las tareas que más impacto tendrán en el producto final en el menor tiempo. ¡Inténtalo de nuevo!';
+        }
+      }
+    });
+
+    // Inicialización al cargar
+    updateSprintBacklogView();
+  </script>
+
+</body>
+</html>
